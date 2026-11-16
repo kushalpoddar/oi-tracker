@@ -127,7 +127,12 @@ def init_db():
 def fetch_oi_for_symbol(symbol: str, expiry: str | None = None) -> tuple:
     """Fetch OI via pnsea, return (df, expiry_list, spot)."""
     from pnsea import NSE
+    from pnsea.nsesession import ANY_NSE_URL
     nse = NSE()
+    # stealthkit double-stores Akamai cookies; NSE resets HTTP/2 on dupes (Nov 2026)
+    sess = nse.session.session
+    sess.cookies.clear()
+    sess.get(ANY_NSE_URL, timeout=20)
     df, expiries, spot = nse.options.option_chain(symbol, expiry_date=expiry)
     return df, expiries, float(spot)
 
